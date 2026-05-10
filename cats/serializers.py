@@ -92,3 +92,34 @@ class CatSerializer(serializers.ModelSerializer):
 
         instance.save()
         return instance
+
+from .models import Event, EventRegistration
+
+
+class EventSerializer(serializers.ModelSerializer):
+    participants_count = serializers.SerializerMethodField()
+    is_registered = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Event
+        fields = ('id', 'title', 'description', 'date', 'cat', 'owner',
+                  'participants_count', 'is_registered')
+        read_only_fields = ('owner',)
+
+    def get_participants_count(self, obj):
+        return obj.registrations.count()
+
+    def get_is_registered(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            return obj.registrations.filter(user=request.user).exists()
+        return False
+
+
+class EventRegistrationSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username', read_only=True)
+
+    class Meta:
+        model = EventRegistration
+        fields = ('id', 'user', 'username', 'event')
+        read_only_fields = ('user',)

@@ -37,3 +37,36 @@ class AchievementCat(models.Model):
 
     def __str__(self):
         return f'{self.achievement} {self.cat}'
+
+class Event(models.Model):
+    title = models.CharField(max_length=128)
+    description = models.TextField(blank=True)
+    date = models.DateTimeField()
+    cat = models.ForeignKey(
+        Cat, related_name='events',
+        on_delete=models.SET_NULL, null=True, blank=True
+    )
+    owner = models.ForeignKey(
+        User, related_name='created_events',
+        on_delete=models.CASCADE
+    )
+
+    def __str__(self):
+        return self.title
+
+
+class EventRegistration(models.Model):
+    user = models.ForeignKey(
+        User, related_name='event_registrations',
+        on_delete=models.CASCADE
+    )
+    event = models.ForeignKey(
+        Event, related_name='registrations',
+        on_delete=models.CASCADE
+    )
+
+    class Meta:
+        unique_together = ('user', 'event')
+
+    def __str__(self):
+        return f'{self.user} → {self.event}'

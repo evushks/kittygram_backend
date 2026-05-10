@@ -6,12 +6,13 @@ from django.urls import include, path
 from django.conf import settings
 from django.conf.urls.static import static
 
-from cats.views import AchievementViewSet, CatViewSet
+from cats.views import AchievementViewSet, CatViewSet, EventViewSet
 
 
 router = routers.DefaultRouter()
 router.register(r'cats', CatViewSet)
 router.register(r'achievements', AchievementViewSet)
+router.register(r'events', EventViewSet)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
